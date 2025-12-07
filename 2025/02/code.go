@@ -27,7 +27,7 @@ func run(part2 bool, input string) any {
 	var ranges = parse(input)
 	// when you're ready to do part 2, remove this "not implemented" block
 	if part2 {
-		return "not implemented"
+		return part2_impl(ranges)
 	}
 	// solve part 1 here
 	return part1_impl(ranges)
@@ -37,9 +37,47 @@ func part1_impl(ranges []Range) int {
 	total := 0
 	for _, r := range ranges {
 		for i := r.Start; i <= r.End; i++ {
-			var numStr = strconv.Itoa(i)
-			var numLen = len(numStr)
-			if numStr[:numLen/2] == numStr[numLen/2:] {
+			if is_invalid_1(i) {
+				total += i
+			}
+		}
+	}
+	return total
+}
+
+func is_invalid_1(num int) bool {
+	var numStr = strconv.Itoa(num)
+	var numLen = len(numStr)
+	return numStr[:numLen/2] == numStr[numLen/2:]
+}
+
+func is_invalid_2(num int) bool {
+	var numStr = strconv.Itoa(num)
+	var numLen = len(numStr)
+
+	for seg := 1; seg <= numLen/2; seg++ {
+		if numLen%seg != 0 {
+			continue
+		}
+		var mismatch = false
+		for i := seg; i <= numLen; i += seg {
+			if numStr[0:seg] != numStr[i-seg:i] {
+				mismatch = true
+				break
+			}
+		}
+		if !mismatch {
+			return true
+		}
+	}
+	return false
+}
+
+func part2_impl(ranges []Range) int {
+	total := 0
+	for _, r := range ranges {
+		for i := r.Start; i <= r.End; i++ {
+			if is_invalid_2(i) {
 				total += i
 			}
 		}
